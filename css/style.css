@@ -434,7 +434,7 @@ body{
     transform: scale(1.05);
 }
 #men{
-    background-image: url("../assests/images/men\ \(1\).webp");
+    background-image: url("../assests/images/men.webp");
     background-size: cover;
 }
 #women{
@@ -461,7 +461,7 @@ body{
     /* background-color: #3B7597; */
 }
 .trust-img{
-    background-image: url("../assests/images/loveit\ \(1\).jpg");
+    background-image: url("../assests/images/loveit.jpg");
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
