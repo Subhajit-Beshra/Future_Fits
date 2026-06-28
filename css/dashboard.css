@@ -273,6 +273,106 @@ html, body{
     border-radius: 4px;
     cursor: pointer;
 }
+/* order section */
+#orders {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.order-card {
+    background: #fff;
+    border: 1px solid #dce7ea;
+    border-radius: 12px;
+    padding: 18px;
+    box-shadow: 0 6px 18px rgba(17, 57, 75, 0.08);
+}
+
+.order-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.order-card-header h3 {
+    margin: 0 0 4px;
+    color: #215B63;
+}
+
+.order-card-header p {
+    margin: 0;
+    color: #5f6b7a;
+    font-size: 14px;
+}
+
+.order-card-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.order-status {
+    background: #e8f6f2;
+    color: #1f8b5c;
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.order-remove-btn {
+    border: none;
+    background: #fde8ea;
+    color: #d13b4f;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.order-remove-btn:hover {
+    background: #fbd0d7;
+}
+
+.order-card-body {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+}
+
+.order-card-body img {
+    width: 100px;
+    height: 100px;
+    object-fit: cover;
+    border-radius: 10px;
+    background: #f3f8fb;
+}
+
+.order-card-details {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.order-card-details p {
+    margin: 0;
+    color: #2f3a4a;
+}
+
+.empty-state {
+    padding: 20px;
+    background: #f8fbfc;
+    border: 1px dashed #b9cdd2;
+    border-radius: 10px;
+    color: #5f6b7a;
+}
+
 /* cart Items*/
 .checkout-container{
     display: flex;

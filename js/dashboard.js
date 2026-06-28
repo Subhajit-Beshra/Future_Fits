@@ -5,8 +5,10 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
 import {
+    collection,
     doc,
     getDoc,
+    getDocs,
     setDoc
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
@@ -42,10 +44,11 @@ class Dashboard {
         };
 
         this.editAddressBtn = document.querySelector(".edit-address-btn");
-
+        this.editProfileBtn = document.querySelector(".edit-profile-btn");
         this.toast = document.querySelector(".toast");
         this.wishlistContainer = document.getElementById("wishlist-container");
         this.checkoutContainer = document.getElementById("checkout-container");
+        this.ordersContainer = document.getElementById("orders");
     }
 
     init() {
@@ -75,6 +78,7 @@ class Dashboard {
         this.logoutBtn?.addEventListener("click", () => this.logout());
 
         this.editAddressBtn?.addEventListener("click", () => this.toggleAddressEdit());
+        this.editProfileBtn?.addEventListener("click", () => this.toggleProfileEdit());
     }
 
     switchSection(button) {
@@ -109,6 +113,7 @@ class Dashboard {
             if (!user) return;
 
             this.currentUser = user;
+            this.renderOrdersForUser();
 
             const userSnap = await getDoc(doc(db, "users", user.uid));
 
@@ -150,6 +155,30 @@ class Dashboard {
             this.saveAddress();
         }
     }
+    toggleProfileEdit(){
+
+        const inputs = [
+            this.profile.name,
+            this.profile.email
+        ];
+
+        this.isEditingProfile = !this.isEditingProfile;
+
+
+        inputs.forEach(input=>{
+            input.disabled = !this.isEditingProfile;
+        });
+
+
+        this.editProfileBtn.querySelector("span").innerText =
+            this.isEditingProfile ? "Save Profile" : "Edit Profile";
+
+
+        if(!this.isEditingProfile){
+            this.saveProfile();
+        }
+
+    }
 
     async saveAddress() {
         try {
@@ -170,6 +199,106 @@ class Dashboard {
             console.error(err);
             // ✅ replaced alert with showToast
             this.showToast("Failed to update address", "error");
+        }
+    }
+    async saveProfile(){
+
+        try{
+
+            if(!this.currentUser) return;
+
+
+            await setDoc(doc(db,"users",this.currentUser.uid),{
+
+                name:this.profile.name.value,
+                email:this.profile.email.value
+
+            }, {merge:true});
+
+
+            this.showToast("Profile updated successfully!");
+
+        }
+        catch(err){
+
+            console.log(err);
+            this.showToast("Failed to update profile","error");
+
+        }
+
+    }
+
+    async renderOrdersForUser() {
+        if (!this.currentUser) return;
+
+        if (!this.ordersContainer) return;
+
+        this.ordersContainer.innerHTML = `
+            <div class="title">
+                <h2>Orders</h2>
+                <p>Your recent orders will appear here.</p>
+            </div>
+        `;
+
+        try {
+            const snapshot = await getDocs(collection(db, "orders"));
+            const userOrders = snapshot.docs
+                .map((docSnapshot) => ({ id: docSnapshot.id, ...docSnapshot.data() }))
+                .filter((order) => order.userId === this.currentUser.uid)
+                .sort((a, b) => {
+                    const aTime = a.createdAt?.toDate ? a.createdAt.toDate().getTime() : new Date(a.createdAt || 0).getTime();
+                    const bTime = b.createdAt?.toDate ? b.createdAt.toDate().getTime() : new Date(b.createdAt || 0).getTime();
+                    return bTime - aTime;
+                });
+
+            if (!userOrders.length) {
+                this.ordersContainer.innerHTML += "<p class='empty-state'>You haven't placed any orders yet.</p>";
+                return;
+            }
+
+            const fragment = document.createDocumentFragment();
+
+            userOrders.forEach((order) => {
+                const createdAt = order.createdAt?.toDate
+                    ? order.createdAt.toDate()
+                    : new Date(order.createdAt || Date.now());
+
+                const card = document.createElement("div");
+                card.className = "order-card";
+                card.innerHTML = `
+                    <div class="order-card-header">
+                        <div>
+                            <h3>${order.productTitle || "Product"}</h3>
+                            <p>Order ID: ${order.orderId || "N/A"}</p>
+                        </div>
+                        <div class="order-card-actions">
+                            <span class="order-status">${order.paymentStatus || "Paid"}</span>
+                            <button class="order-remove-btn" type="button" aria-label="Remove order">×</button>
+                        </div>
+                    </div>
+                    <div class="order-card-body">
+                        <img src="${order.thumbnail || "../../assests/images/Favicon.png"}" alt="${order.productTitle || "Product"}">
+                        <div class="order-card-details">
+                            <p><strong>Total:</strong> $${order.totalPrice || order.productPrice || 0}</p>
+                            <p><strong>Payment:</strong> ${order.paymentMethod || "Card"}</p>
+                            <p><strong>Placed on:</strong> ${createdAt.toLocaleDateString()}</p>
+                        </div>
+                    </div>
+                `;
+
+                const removeBtn = card.querySelector(".order-remove-btn");
+                removeBtn.addEventListener("click", () => {
+                    card.remove();
+                    this.showToast("Order removed from view");
+                });
+
+                fragment.appendChild(card);
+            });
+
+            this.ordersContainer.appendChild(fragment);
+        } catch (error) {
+            console.error("Failed to load orders:", error);
+            this.ordersContainer.innerHTML += "<p class='empty-state'>Unable to load your orders right now.</p>";
         }
     }
 
