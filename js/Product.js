@@ -146,3 +146,25 @@ function buyNow(id) {
     // alert(`Proceeding to buy product with ID ${id}!`);
     window.location.href = `../CheckPage/CheckPage.html?id=${id}`;
 }
+
+// Apply the same cart and dropdown routing logic used on the home page.
+document.addEventListener('click', (e) => {
+    const cartTrigger = e.target.closest && e.target.closest('.Cart, .cart-link');
+    if (cartTrigger) {
+        e.preventDefault();
+        localStorage.setItem('openDashboardSection', 'addresses');
+        window.location.href = '../dashboard/dashboard.html';
+        return;
+    }
+
+    const dropdownLink = e.target.closest && e.target.closest('.dropdown-items a');
+    if (dropdownLink) {
+        const href = dropdownLink.getAttribute('href') || '';
+        if (href.startsWith('#')) {
+            e.preventDefault();
+            const section = href.replace('#', '');
+            localStorage.setItem('openDashboardSection', section);
+            window.location.href = '../dashboard/dashboard.html';
+        }
+    }
+});

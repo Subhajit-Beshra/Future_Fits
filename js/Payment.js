@@ -176,6 +176,36 @@ onAuthStateChanged(auth, async(user) => {
 
 
 // =========================
+// INPUT FORMATTING
+// =========================
+
+const cardNumberInput = document.querySelector("#number");
+const expiryInput = document.querySelector("#e-date");
+
+if (cardNumberInput) {
+    cardNumberInput.addEventListener("input", (event) => {
+        let value = event.target.value.replace(/\D/g, "");
+        value = value.slice(0, 16);
+        const parts = [];
+        for (let i = 0; i < value.length; i += 4) {
+            parts.push(value.slice(i, i + 4));
+        }
+        event.target.value = parts.join(" ");
+    });
+}
+
+if (expiryInput) {
+    expiryInput.addEventListener("input", (event) => {
+        let value = event.target.value.replace(/\D/g, "");
+        value = value.slice(0, 4);
+        if (value.length >= 3) {
+            value = value.slice(0, 2) + " / " + value.slice(2);
+        }
+        event.target.value = value;
+    });
+}
+
+// =========================
 // PAYMENT BUTTON
 // =========================
 
@@ -205,10 +235,13 @@ payBtn.addEventListener("click", async() => {
         // CARD DETAILS
         // =========================
 
-        const cardNumber =
+        const rawCardNumber =
         document.querySelector("#number")
         .value
         .trim();
+
+        const cardNumber =
+        rawCardNumber.replace(/\D/g, "");
 
         const cardHolder =
         document.querySelector("#c-holder")
@@ -242,7 +275,7 @@ payBtn.addEventListener("click", async() => {
 
         }
 
-        if(cardNumber.length < 4){
+        if(cardNumber.length < 12){
 
             alert("Invalid card number");
             return;

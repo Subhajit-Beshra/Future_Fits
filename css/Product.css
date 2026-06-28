@@ -168,6 +168,7 @@
     cursor: pointer;
     align-items: center;
     gap: 8px;
+    border-radius: 8px;
     padding: 8px 12px;
     transition: background-color 0.2s ease, color 0.2s ease;
 }

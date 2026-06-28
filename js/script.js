@@ -113,3 +113,47 @@ function updateCartCount(){
   cart.length;
 
 }
+
+// Robust delegated handler for cart icon and profile dropdown navigation
+document.addEventListener('click', (e) => {
+  // Cart icon (anchor with class 'cart-link') -> dashboard checkout
+  const cartAnchor = e.target.closest && e.target.closest('.cart-link');
+  if (cartAnchor) {
+
+      e.preventDefault();
+
+      localStorage.setItem(
+          "openDashboardSection",
+          "addresses"
+      );
+
+      window.location.href =
+      "pages/dashboard/dashboard.html";
+
+      return;
+  }
+
+  // Profile dropdown links with hashes -> dashboard with that hash
+  const dropdownLink = e.target.closest('.dropdown-items a');
+
+  if(dropdownLink){
+
+    const href = dropdownLink.getAttribute('href') || "";
+
+    if(href.startsWith("#")){
+      e.preventDefault();
+
+
+      const section =
+      href.replace("#","");
+
+
+      localStorage.setItem("openDashboardSection", section);
+
+      window.location.href =
+      "pages/dashboard/dashboard.html";
+
+    }
+
+  }
+});

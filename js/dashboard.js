@@ -9,7 +9,8 @@ import {
     doc,
     getDoc,
     getDocs,
-    setDoc
+    setDoc,
+    deleteDoc
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 class Dashboard {
@@ -56,8 +57,37 @@ class Dashboard {
         this.addEvents();
         this.renderWishlistFromStorage();
         this.renderCartItemsFromStorage();
+        this.openRequestedSection();
     }
+    //Open request section
+    openRequestedSection(){
 
+    const section =
+    localStorage.getItem("openDashboardSection");
+
+
+        if(section){
+
+            const btn =
+            document.querySelector(
+            `[data-section="${section}"]`
+            );
+
+
+            if(btn){
+
+                btn.click();
+
+            }
+
+
+            localStorage.removeItem(
+            "openDashboardSection"
+            );
+
+        }
+
+    }
     // ✅ single reusable showToast method for whole class
     showToast(message, type = "success") {
         this.toast.textContent = message;
@@ -287,9 +317,32 @@ class Dashboard {
                 `;
 
                 const removeBtn = card.querySelector(".order-remove-btn");
-                removeBtn.addEventListener("click", () => {
-                    card.remove();
-                    this.showToast("Order removed from view");
+                removeBtn.addEventListener("click", async () => {
+
+                    try {
+
+                        await deleteDoc(
+                            doc(db, "orders", order.id)
+                        );
+
+
+                        card.remove();
+
+
+                        this.showToast("Order deleted successfully");
+
+
+                    } catch(error){
+
+                        console.error(error);
+
+                        this.showToast(
+                            "Failed to delete order",
+                            "error"
+                        );
+
+                    }
+
                 });
 
                 fragment.appendChild(card);

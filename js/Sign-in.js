@@ -1,5 +1,5 @@
 import { auth } from "../firebase.js";
-import { signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { signInWithEmailAndPassword, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
 const signInBtn = document.getElementById("sign-in-Btn");
 
@@ -55,4 +55,69 @@ signInBtn.addEventListener("click", async (e) => {
             showToast("Something went wrong. Please try again.", "error");
         }
     }
+});
+
+const forgotPassword = document.getElementById("forgot-password");
+
+
+forgotPassword.addEventListener("click", async(e)=>{
+
+    e.preventDefault();
+
+
+    const email = document.getElementById("email").value.trim();
+
+
+    if(!email){
+
+        showToast("Enter your email first", "error");
+        return;
+
+    }
+
+
+    try{
+
+        await sendPasswordResetEmail(auth,email);
+
+
+        showToast(
+            "Password reset link sent to your email",
+            "success"
+        );
+
+
+    }
+    catch(error){
+
+
+        if(error.code === "auth/user-not-found"){
+
+            showToast(
+                "No account found with this email",
+                "error"
+            );
+
+        }
+
+        else if(error.code === "auth/invalid-email"){
+
+            showToast(
+                "Invalid email",
+                "error"
+            );
+
+        }
+
+        else{
+
+            showToast(
+                "Something went wrong",
+                "error"
+            );
+
+        }
+
+    }
+
 });
